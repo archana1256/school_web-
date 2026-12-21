@@ -1,0 +1,4843 @@
+
+========================================
+FILE: next.config.ts
+========================================
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: "export",
+
+  trailingSlash: true,
+
+  images: {
+    unoptimized: true,
+
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+    ],
+  },
+};
+
+export default nextConfig;
+
+========================================
+FILE: package.json
+========================================
+{
+  "name": "ravenwood",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "preview": "npx serve out"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@hookform/resolvers": "^7.0.24",
+    "clsx": "^2.1.1",
+    "embla-carousel-autoplay": "^8.6.0",
+    "embla-carousel-react": "^8.6.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-icons": "^5.7.0",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "postcss": "^8.5.35",
+    "serve": "^14.2.8",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
+
+
+========================================
+FILE: src/app/layout.tsx
+========================================
+import type { Metadata } from "next";
+
+import {
+  Cinzel,
+  Cormorant_Garamond,
+  Montserrat,
+  Manrope,
+} from "next/font/google";
+
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+
+import { siteConfig } from "@/config/site.config";
+
+import "./globals.css";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  variable: "--font-cinzel",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.shortName}`,
+  },
+
+  description: siteConfig.description,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body
+        className={`
+          ${cinzel.variable}
+          ${cormorant.variable}
+          ${montserrat.variable}
+          ${manrope.variable}
+          antialiased
+          flex
+          min-h-screen
+          flex-col
+        `}
+      >
+        <Navbar />
+
+        <div className="flex-1">
+          {children}
+        </div>
+
+        <Footer />
+      </body>
+    </html>
+  );
+}
+
+========================================
+FILE: src/app/globals.css
+========================================
+@import "tailwindcss";
+
+/* =========================================
+   RAVENWOOD INTERNATIONAL SCHOOL
+   GLOBAL DESIGN SYSTEM
+========================================= */
+
+:root {
+  --background: #141613;
+  --background-secondary: #20241f;
+  --background-elevated: #292d27;
+
+  --burgundy: #321419;
+  --burgundy-light: #48232c;
+  --burgundy-hover: #592b35;
+
+  --gold: #b49a70;
+  --gold-light: #d4bd96;
+  --gold-dark: #8b7452;
+
+  --foreground: #e8e3d9;
+  --text-secondary: #b0ada4;
+  --text-muted: #918e85;
+
+  --border: #383b34;
+  --border-gold: rgba(180, 154, 112, 0.25);
+
+  --footer-background: #10120f;
+
+  --container-width: 1440px;
+  --navbar-height: 90px;
+}
+
+/* Tailwind Theme */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--background-secondary);
+  --color-burgundy: var(--burgundy);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-muted: var(--text-secondary);
+
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-cormorant);
+  --font-brand: var(--font-cinzel);
+  --font-nav: var(--font-montserrat);
+}
+
+/* Reset */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--navbar-height);
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--background);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 5px;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #66563e;
+  border-radius: 3px;
+}
+
+/* Layout */
+
+.site-container {
+  width: min(100% - 100px, var(--container-width));
+  margin-inline: auto;
+}
+
+.section-padding {
+  padding-block: 110px;
+}
+
+.section-dark {
+  background: var(--background);
+}
+
+.section-secondary {
+  background: var(--background-secondary);
+}
+
+.section-burgundy {
+  background: var(--burgundy);
+}
+
+/* Typography */
+
+.display-heading {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(3.2rem, 6vw, 6.5rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+.section-heading {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(2.6rem, 4vw, 4.5rem);
+  line-height: 1.05;
+  font-weight: 500;
+}
+
+.heading-italic {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.body-copy {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+.gold-divider {
+  width: 65px;
+  height: 1px;
+  background: var(--gold);
+}
+
+/* Buttons */
+
+.button-primary,
+.button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 14px 26px;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.button-primary {
+  background: var(--gold);
+  color: #141613;
+  border: 1px solid var(--gold);
+}
+
+.button-primary:hover {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+}
+
+.button-outline {
+  background: transparent;
+  color: var(--foreground);
+  border: 1px solid var(--gold);
+}
+
+.button-outline:hover {
+  background: var(--gold);
+  color: var(--background);
+}
+
+/* Images */
+
+.image-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--background-elevated);
+}
+
+.image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Form Elements */
+
+input,
+textarea,
+select {
+  color: var(--foreground);
+  background: var(--background-secondary);
+  border: 1px solid var(--border);
+  border-radius: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--gold);
+}
+
+/* Responsive */
+
+@media (max-width: 1024px) {
+  :root {
+    --navbar-height: 78px;
+  }
+
+  .site-container {
+    width: calc(100% - 64px);
+  }
+
+  .section-padding {
+    padding-block: 85px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --navbar-height: 72px;
+  }
+
+  .site-container {
+    width: calc(100% - 40px);
+  }
+
+  .section-padding {
+    padding-block: 65px;
+  }
+
+  .display-heading {
+    font-size: clamp(3rem, 12vw, 4.5rem);
+  }
+
+  .section-heading {
+    font-size: clamp(2.5rem, 9vw, 3.5rem);
+  }
+
+  .body-copy {
+    font-size: 15px;
+  }
+
+  .button-primary,
+  .button-outline {
+    padding: 13px 20px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* =========================================
+   MAIN NAVIGATION
+========================================= */
+
+.site-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: var(--burgundy);
+  border-bottom: 1px solid rgba(180, 154, 112, 0.3);
+}
+
+.navbar-container {
+  width: min(100% - 72px, 1640px);
+  height: var(--navbar-height);
+  margin-inline: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.desktop-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.35vw, 25px);
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  color: var(--foreground);
+  transition: color 180ms ease;
+}
+
+.nav-link:hover,
+.nav-link-active {
+  color: var(--gold-light);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 0;
+
+  width: 0;
+  height: 1px;
+
+  background: var(--gold);
+  transition: width 200ms ease;
+}
+
+.nav-link:hover::after,
+.nav-link-active::after {
+  width: 100%;
+}
+
+/* Dropdown */
+
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nav-dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 2px;
+
+  color: var(--gold-light);
+  background: transparent;
+  border: none;
+}
+
+.nav-dropdown-toggle svg {
+  transition: transform 200ms ease;
+}
+
+.nav-dropdown-panel {
+  position: absolute;
+  top: 100%;
+  left: -18px;
+  min-width: 235px;
+  padding-top: 22px;
+}
+
+.nav-dropdown-inner {
+  background: var(--burgundy);
+  border: 1px solid rgba(180, 154, 112, 0.25);
+  border-top: 2px solid var(--gold);
+  padding: 9px 0;
+
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+}
+
+.nav-dropdown-link {
+  display: block;
+  padding: 13px 20px;
+
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+
+  color: var(--foreground);
+
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.nav-dropdown-link:hover {
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+/* Admission Button */
+
+.navbar-admission-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-height: 44px;
+  padding: 12px 20px;
+
+  flex-shrink: 0;
+
+  background: var(--gold);
+  color: #201a13;
+
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  transition: background-color 180ms ease;
+}
+
+.navbar-admission-button:hover {
+  background: var(--gold-light);
+}
+
+/* Mobile Navigation */
+
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: var(--foreground);
+  background: transparent;
+  border: none;
+}
+
+.mobile-navigation {
+  position: absolute;
+  top: 100%;
+  left: 0;
+
+  width: 100%;
+  height: calc(100dvh - var(--navbar-height));
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  background: var(--burgundy);
+}
+
+.mobile-navigation-inner {
+  width: min(100% - 48px, 650px);
+  margin-inline: auto;
+  padding-block: 24px 40px;
+}
+
+.mobile-nav-item {
+  border-bottom: 1px solid rgba(180, 154, 112, 0.2);
+}
+
+.mobile-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobile-nav-link {
+  flex: 1;
+  display: block;
+  padding-block: 16px;
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.mobile-dropdown-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--gold);
+}
+
+.mobile-dropdown-toggle svg {
+  transition: transform 180ms ease;
+}
+
+.mobile-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 0 0 20px 16px;
+}
+
+.mobile-submenu a {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* Responsive Navbar */
+
+@media (max-width: 1430px) {
+  .navbar-container {
+    width: calc(100% - 48px);
+    gap: 18px;
+  }
+
+  .desktop-navigation {
+    gap: 12px;
+  }
+
+  .nav-link {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 1279px) {
+  .desktop-navigation {
+    display: none;
+  }
+
+  .navbar-admission-button {
+    margin-left: auto;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar-container {
+    width: calc(100% - 32px);
+    gap: 12px;
+  }
+
+  .navbar-admission-button {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    margin-left: auto;
+  }
+}
+/* =========================================
+   HOMEPAGE HERO
+========================================= */
+
+.home-hero {
+  position: relative;
+
+  width: 100%;
+  min-height: 650px;
+  height: calc(100svh - var(--navbar-height) - 115px);
+
+  display: flex;
+  align-items: center;
+
+  isolation: isolate;
+  overflow: hidden;
+
+  background: #20241f;
+}
+
+.home-hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero-background picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero-image {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+/* Main Image Overlay */
+
+.home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background: linear-gradient(
+    90deg,
+    rgba(14, 17, 13, 0.88) 0%,
+    rgba(14, 17, 13, 0.72) 23%,
+    rgba(14, 17, 13, 0.42) 47%,
+    rgba(14, 17, 13, 0.10) 75%,
+    rgba(14, 17, 13, 0.03) 100%
+  );
+
+  pointer-events: none;
+}
+
+.home-hero-bottom-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: linear-gradient(
+    0deg,
+    rgba(14, 17, 13, 0.48) 0%,
+    transparent 32%
+  );
+
+  pointer-events: none;
+}
+
+/* Hero Content */
+
+.home-hero-container {
+  position: relative;
+  width: min(100% - 140px, 1440px);
+}
+
+.home-hero-content {
+  max-width: 710px;
+  padding-block: 70px;
+}
+
+.home-hero-divider {
+  width: 70px;
+  height: 1px;
+  margin-bottom: 28px;
+
+  background: var(--gold);
+}
+
+.home-hero-heading {
+  margin: 0;
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(4.2rem, 6vw, 7rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+
+  color: #f1ece2;
+}
+
+.home-hero-heading span {
+  display: block;
+  margin-top: 13px;
+
+  font-size: 0.66em;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+
+  color: var(--gold-light);
+}
+
+.home-hero-description {
+  max-width: 520px;
+  margin-top: 28px;
+
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9;
+
+  color: #d8d5cb;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+
+  margin-top: 34px;
+}
+
+.hero-primary-button,
+.hero-secondary-button {
+  min-height: 53px;
+  padding-inline: 24px;
+}
+
+.hero-secondary-button {
+  background: rgba(15, 18, 14, 0.15);
+  border-color: rgba(212, 189, 150, 0.8);
+}
+
+.hero-secondary-button:hover {
+  background: var(--gold);
+  color: var(--background);
+}
+
+/* Tablet Hero */
+
+@media (max-width: 1024px) {
+  .home-hero {
+    min-height: 620px;
+    height: calc(100svh - var(--navbar-height));
+  }
+
+  .home-hero-container {
+    width: calc(100% - 80px);
+  }
+
+  .home-hero-heading {
+    font-size: clamp(4rem, 8vw, 6rem);
+  }
+
+  .home-hero-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(14, 17, 13, 0.88),
+      rgba(14, 17, 13, 0.55) 55%,
+      rgba(14, 17, 13, 0.16)
+    );
+  }
+}
+
+/* Mobile Hero */
+
+@media (max-width: 640px) {
+  .home-hero {
+    min-height: 600px;
+    height: calc(100svh - var(--navbar-height));
+
+    align-items: flex-end;
+  }
+
+  .home-hero-container {
+    width: calc(100% - 40px);
+  }
+
+  .home-hero-content {
+    max-width: 100%;
+    padding-block: 65px;
+  }
+
+  .home-hero-image {
+    object-position: 60% center;
+  }
+
+  .home-hero-overlay {
+    background: linear-gradient(
+      0deg,
+      rgba(14, 17, 13, 0.94) 0%,
+      rgba(14, 17, 13, 0.78) 35%,
+      rgba(14, 17, 13, 0.24) 75%,
+      rgba(14, 17, 13, 0.08) 100%
+    );
+  }
+
+  .home-hero-bottom-overlay {
+    display: none;
+  }
+
+  .home-hero-divider {
+    width: 48px;
+    margin-bottom: 22px;
+  }
+
+  .home-hero-heading {
+    font-size: clamp(3.4rem, 12vw, 5rem);
+    line-height: 0.98;
+  }
+
+  .home-hero-heading span {
+    font-size: 0.65em;
+    margin-top: 12px;
+  }
+
+  .home-hero-description {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-top: 22px;
+  }
+
+  .home-hero-actions {
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .hero-primary-button,
+  .hero-secondary-button {
+    min-height: 48px;
+    padding-inline: 17px;
+    font-size: 10px;
+  }
+}
+/* =========================================
+   SCHOOL FEATURE STRIP
+========================================= */
+
+.feature-strip {
+  position: relative;
+
+  background: var(--background-secondary);
+
+  border-top: 1px solid rgba(180, 154, 112, 0.28);
+  border-bottom: 1px solid rgba(180, 154, 112, 0.18);
+}
+
+.feature-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  min-height: 115px;
+  padding-block: 25px;
+}
+
+.feature-strip-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 5px 15px;
+
+  text-align: center;
+
+  border-right: 1px solid rgba(180, 154, 112, 0.2);
+}
+
+.feature-strip-item:last-child {
+  border-right: none;
+}
+
+.feature-strip-icon {
+  color: var(--gold);
+}
+
+.feature-strip-title {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  color: var(--foreground);
+  transition: color 180ms ease;
+}
+
+.feature-strip-item:hover .feature-strip-title {
+  color: var(--gold-light);
+}
+
+@media (max-width: 900px) {
+  .feature-strip-grid {
+    width: calc(100% - 32px);
+  }
+
+  .feature-strip-item {
+    padding-inline: 10px;
+  }
+
+  .feature-strip-title {
+    font-size: 11px;
+  }
+
+  .feature-strip-icon {
+    width: 27px;
+    height: 27px;
+  }
+}
+
+@media (max-width: 640px) {
+  .feature-strip-grid {
+    width: calc(100% - 40px);
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    padding-block: 10px;
+  }
+
+  .feature-strip-item {
+    min-height: 105px;
+
+    padding: 18px 10px;
+
+    border-bottom: 1px solid rgba(180, 154, 112, 0.15);
+  }
+
+  .feature-strip-item:nth-child(2n) {
+    border-right: none;
+  }
+
+  .feature-strip-item:last-child {
+    grid-column: 1 / -1;
+    border-bottom: none;
+  }
+
+  .feature-strip-title {
+    font-size: 12px;
+  }
+}
+/* =========================================
+   SHARED SECTION COMPONENTS
+========================================= */
+
+.section-heading-wrapper {
+  max-width: 760px;
+}
+
+.section-heading-divider {
+  width: 55px;
+  height: 1px;
+  margin-bottom: 25px;
+  background: var(--gold);
+}
+
+.section-heading-description {
+  max-width: 650px;
+  margin-top: 22px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.section-heading-centered {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-heading-centered
+.section-heading-divider {
+  margin-inline: auto;
+}
+
+.section-heading-centered
+.section-heading-description {
+  margin-inline: auto;
+}
+
+.reveal-image-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--background-elevated);
+}
+
+/* Editorial Links */
+
+.editorial-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+
+  width: fit-content;
+  padding-bottom: 7px;
+
+  border-bottom: 1px solid var(--gold-dark);
+
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+
+  color: var(--gold-light);
+
+  transition:
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.editorial-link:hover {
+  color: var(--foreground);
+  border-color: var(--foreground);
+}
+
+/* =========================================
+   SCHOOL INTRODUCTION
+========================================= */
+
+.school-introduction {
+  position: relative;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.school-introduction-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: clamp(55px, 7vw, 125px);
+}
+
+.introduction-image-wrapper {
+  position: relative;
+  margin: 0 18px 18px 0;
+}
+
+.introduction-main-image {
+  width: 100%;
+  min-height: 580px;
+  aspect-ratio: 4 / 5;
+}
+
+.introduction-image-border {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: -18px;
+  bottom: -18px;
+
+  border: 1px solid var(--gold-dark);
+
+  pointer-events: none;
+  z-index: -1;
+}
+
+.introduction-content {
+  position: relative;
+  max-width: 620px;
+}
+
+.introduction-crest {
+  width: 85px;
+  height: 100px;
+  margin-bottom: 28px;
+  color: var(--gold);
+}
+
+.introduction-content .gold-divider {
+  margin-bottom: 27px;
+}
+
+.introduction-heading {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(3.1rem, 4.6vw, 5.3rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.introduction-heading span {
+  display: block;
+  margin-top: 8px;
+  color: var(--gold-light);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.introduction-lead {
+  margin-top: 30px;
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.45rem, 2vw, 1.9rem);
+  line-height: 1.45;
+
+  color: var(--foreground);
+}
+
+.introduction-description {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  margin-top: 22px;
+
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
+.introduction-content .editorial-link {
+  margin-top: 32px;
+}
+
+/* =========================================
+   CAMPUS SHOWCASE
+========================================= */
+
+.campus-showcase {
+  background: var(--background-secondary);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.campus-showcase-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+
+  margin-bottom: 50px;
+}
+
+.campus-showcase-heading > a {
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.campus-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.facility-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.facility-image-link {
+  display: block;
+  overflow: hidden;
+}
+
+.facility-card-image {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+}
+
+.facility-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  padding: 26px 0 15px;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.facility-card-content h3 {
+  font-size: clamp(1.8rem, 2.5vw, 2.7rem);
+  line-height: 1.12;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.facility-card-content p {
+  flex: 1;
+  margin-top: 13px;
+
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+.facility-card-content .editorial-link {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+/* =========================================
+   ACADEMIC PROGRAMMES
+========================================= */
+
+.academic-programmes {
+  background: var(--background);
+}
+
+.academic-section-heading {
+  margin-bottom: 50px;
+}
+
+.academic-programmes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.academic-card {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+
+  width: 100%;
+  min-height: 450px;
+  height: 100%;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: var(--background-secondary);
+}
+
+.academic-card-image {
+  object-fit: cover;
+  z-index: -3;
+}
+
+.academic-card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background: linear-gradient(
+    0deg,
+    rgba(12, 15, 12, 0.98) 0%,
+    rgba(12, 15, 12, 0.85) 30%,
+    rgba(12, 15, 12, 0.42) 60%,
+    rgba(12, 15, 12, 0.04) 100%
+  );
+}
+
+.academic-card-content {
+  width: 100%;
+  padding: 28px 24px;
+}
+
+.academic-card-level {
+  display: inline-block;
+  margin-bottom: 10px;
+
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+
+  color: var(--gold-light);
+}
+
+.academic-card-content h3 {
+  font-size: clamp(1.9rem, 2.5vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--foreground);
+}
+
+.academic-card-content p {
+  margin-top: 14px;
+
+  font-size: 13px;
+  line-height: 1.8;
+  color: #d3d0c7;
+}
+
+.academic-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-top: 22px;
+  padding-top: 17px;
+
+  border-top: 1px solid rgba(180, 154, 112, 0.4);
+
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gold-light);
+
+  transition: color 180ms ease;
+}
+
+.academic-card:hover .academic-card-link {
+  color: var(--foreground);
+}
+
+.academic-section-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* =========================================
+   INNOVATION LABORATORIES
+========================================= */
+
+.innovation-section {
+  background: var(--background-secondary);
+  border-top: 1px solid var(--border);
+}
+
+.innovation-section-heading {
+  margin-bottom: 50px;
+}
+
+.innovation-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: start;
+  gap: clamp(35px, 5vw, 80px);
+}
+
+.innovation-image {
+  position: relative;
+
+  min-height: 570px;
+  height: 100%;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  background: var(--background);
+}
+
+.innovation-image-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  padding: 70px 30px 28px;
+
+  background: linear-gradient(
+    0deg,
+    rgba(10, 13, 10, 0.92),
+    transparent
+  );
+}
+
+.innovation-image-caption h3 {
+  font-size: clamp(1.9rem, 3vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.innovation-selector {
+  display: flex;
+  flex-direction: column;
+}
+
+.innovation-item {
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.innovation-item:first-child {
+  border-top: 1px solid var(--border-gold);
+}
+
+.innovation-item-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  width: 100%;
+  padding: 22px 0;
+
+  text-align: left;
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.55rem, 2.2vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.2;
+
+  color: var(--foreground);
+
+  transition: color 180ms ease;
+}
+
+.innovation-item-trigger svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.innovation-item-active
+.innovation-item-trigger {
+  color: var(--gold-light);
+}
+
+.innovation-item-content {
+  padding-bottom: 24px;
+}
+
+.innovation-item-content p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
+.innovation-item-content .editorial-link {
+  margin-top: 20px;
+}
+
+.innovation-all-link {
+  align-self: flex-start;
+  margin-top: 32px;
+}
+
+/* =========================================
+   TABLET RESPONSIVE STYLING
+========================================= */
+
+@media (max-width: 1100px) {
+  .school-introduction-grid {
+    gap: 55px;
+  }
+
+  .introduction-main-image {
+    min-height: 480px;
+  }
+
+  .academic-programmes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .academic-card {
+    min-height: 430px;
+  }
+
+  .campus-showcase-grid {
+    gap: 22px;
+  }
+}
+
+@media (max-width: 900px) {
+  .school-introduction-grid {
+    grid-template-columns: 1fr;
+    gap: 55px;
+  }
+
+  .introduction-main-image {
+    min-height: 0;
+    aspect-ratio: 5 / 4;
+  }
+
+  .introduction-content {
+    max-width: 720px;
+  }
+
+  .introduction-crest {
+    width: 65px;
+    height: 80px;
+  }
+
+  .campus-showcase-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+  }
+
+  .campus-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 35px 22px;
+  }
+
+  .innovation-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .innovation-image {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE STYLING
+========================================= */
+
+@media (max-width: 640px) {
+  .section-heading-divider {
+    width: 45px;
+    margin-bottom: 20px;
+  }
+
+  .section-heading-description {
+    font-size: 14px;
+    margin-top: 18px;
+  }
+
+  .school-introduction-grid {
+    gap: 42px;
+  }
+
+  .introduction-image-wrapper {
+    margin: 0 10px 10px 0;
+  }
+
+  .introduction-image-border {
+    top: 10px;
+    left: 10px;
+    right: -10px;
+    bottom: -10px;
+  }
+
+  .introduction-main-image {
+    aspect-ratio: 4 / 4.5;
+  }
+
+  .introduction-heading {
+    font-size: clamp(2.8rem, 10vw, 3.8rem);
+  }
+
+  .introduction-crest {
+    width: 55px;
+    height: 68px;
+    margin-bottom: 20px;
+  }
+
+  .introduction-lead {
+    margin-top: 24px;
+    font-size: 1.5rem;
+  }
+
+  .introduction-description {
+    font-size: 14px;
+    line-height: 1.85;
+  }
+
+  .campus-showcase-heading,
+  .academic-section-heading,
+  .innovation-section-heading {
+    margin-bottom: 32px;
+  }
+
+  .campus-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .facility-card-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .facility-card-content {
+    padding-top: 20px;
+  }
+
+  .facility-card-content h3 {
+    font-size: 2.15rem;
+  }
+
+  .academic-programmes-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .academic-card {
+    min-height: 390px;
+  }
+
+  .academic-card-content {
+    padding: 24px;
+  }
+
+  .academic-card-content h3 {
+    font-size: 2.3rem;
+  }
+
+  .academic-section-footer {
+    margin-top: 30px;
+  }
+
+  .innovation-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .innovation-image-caption {
+    padding: 50px 20px 20px;
+  }
+
+  .innovation-item-trigger {
+    font-size: 1.65rem;
+    padding-block: 19px;
+  }
+
+  .innovation-item-content p {
+    font-size: 14px;
+  }
+}
+/* =========================================
+   ADMISSIONS CALL TO ACTION
+========================================= */
+
+.admission-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  padding-block: 90px;
+
+  background: var(--burgundy);
+  border-top: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.admission-cta-container {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.admission-cta-decoration {
+  position: absolute;
+  z-index: -1;
+
+  top: 50%;
+  right: 4%;
+
+  width: 440px;
+
+  transform: translateY(-50%);
+
+  color: var(--gold);
+  opacity: 0.055;
+
+  pointer-events: none;
+}
+
+.admission-cta-decoration svg {
+  width: 100%;
+  height: auto;
+}
+
+.admission-cta-content {
+  max-width: 760px;
+}
+
+.admission-cta-content .gold-divider {
+  margin-bottom: 26px;
+}
+
+.admission-cta-content h2 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(3.2rem, 5vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+
+  color: var(--foreground);
+}
+
+.admission-cta-content h2 span {
+  display: block;
+  margin-top: 6px;
+
+  color: var(--gold-light);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.admission-cta-content p {
+  max-width: 620px;
+  margin-top: 24px;
+
+  font-size: 15px;
+  line-height: 1.9;
+
+  color: #d0c4bc;
+}
+
+.admission-cta-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-self: end;
+  gap: 16px;
+
+  width: min(100%, 290px);
+}
+
+.admission-cta-actions a {
+  min-height: 55px;
+}
+
+/* =========================================
+   GLOBAL FOOTER
+========================================= */
+
+.site-footer {
+  position: relative;
+
+  padding-top: 75px;
+
+  background: var(--footer-background);
+  color: var(--foreground);
+}
+
+/* Footer Main Grid */
+
+.footer-main {
+  display: grid;
+
+  grid-template-columns:
+    minmax(280px, 1.5fr)
+    repeat(3, minmax(0, 1fr));
+
+  align-items: start;
+  gap: clamp(30px, 4vw, 70px);
+
+  padding-bottom: 55px;
+}
+
+/* School Branding */
+
+.footer-brand {
+  max-width: 360px;
+}
+
+.footer-brand > a {
+  max-width: 100%;
+}
+
+.footer-motto {
+  margin-top: 26px;
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.4;
+
+  color: var(--gold-light);
+}
+
+.footer-description {
+  margin-top: 15px;
+
+  font-size: 14px;
+  line-height: 1.9;
+
+  color: var(--text-secondary);
+}
+
+/* Social Media */
+
+.footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 26px;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid var(--border-gold);
+
+  color: var(--gold);
+
+  transition:
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.footer-social-link:hover {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+
+/* Navigation Groups */
+
+.footer-navigation-group {
+  padding-top: 8px;
+}
+
+.footer-heading {
+  margin-bottom: 25px;
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+
+  color: var(--gold-light);
+}
+
+.footer-navigation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.footer-navigation-list a {
+  display: inline-block;
+
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  color: var(--text-secondary);
+
+  transition: color 180ms ease;
+}
+
+.footer-navigation-list a:hover {
+  color: var(--gold-light);
+}
+
+/* =========================================
+   FOOTER CONTACT
+========================================= */
+
+.footer-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 30px;
+
+  padding-block: 30px;
+
+  border-top: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.footer-contact-intro h2 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+
+  color: var(--foreground);
+}
+
+.footer-contact-intro p {
+  margin-top: 7px;
+
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.footer-contact-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 30px;
+}
+
+.footer-contact-details a,
+.footer-contact-details > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.footer-contact-details svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.footer-contact-details span {
+  overflow-wrap: anywhere;
+}
+
+.footer-contact-details a:hover {
+  color: var(--gold-light);
+}
+
+/* =========================================
+   COPYRIGHT AND LEGAL
+========================================= */
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  min-height: 80px;
+  padding-block: 22px;
+}
+
+.footer-bottom p {
+  font-size: 12px;
+  line-height: 1.7;
+
+  color: var(--text-muted);
+}
+
+.footer-legal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+.footer-legal a {
+  font-size: 12px;
+  color: var(--text-secondary);
+
+  transition: color 180ms ease;
+}
+
+.footer-legal a:hover {
+  color: var(--gold-light);
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+  .footer-main {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    gap: 40px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    max-width: 550px;
+  }
+
+  .admission-cta-container {
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 35px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admission-cta {
+    padding-block: 65px;
+  }
+
+  .admission-cta-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .admission-cta-actions {
+    justify-self: start;
+
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    width: 100%;
+  }
+
+  .admission-cta-decoration {
+    right: -90px;
+    width: 380px;
+  }
+
+  .site-footer {
+    padding-top: 55px;
+  }
+
+  .footer-main {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 35px 25px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-contact {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 640px) {
+  .admission-cta {
+    padding-block: 55px;
+  }
+
+  .admission-cta-content h2 {
+    font-size: clamp(2.8rem, 11vw, 4rem);
+  }
+
+  .admission-cta-content p {
+    font-size: 14px;
+    line-height: 1.85;
+    margin-top: 20px;
+  }
+
+  .admission-cta-actions {
+    flex-direction: column;
+    align-items: stretch;
+
+    max-width: 320px;
+  }
+
+  .admission-cta-actions a {
+    min-height: 50px;
+  }
+
+  .admission-cta-decoration {
+    width: 300px;
+    right: -110px;
+  }
+
+  .site-footer {
+    padding-top: 45px;
+  }
+
+  .footer-main {
+    gap: 30px 18px;
+    padding-bottom: 35px;
+  }
+
+  .footer-motto {
+    font-size: 21px;
+    margin-top: 22px;
+  }
+
+  .footer-description {
+    font-size: 13px;
+  }
+
+  .footer-heading {
+    font-size: 25px;
+    margin-bottom: 18px;
+  }
+
+  .footer-navigation-list {
+    gap: 12px;
+  }
+
+  .footer-navigation-list a {
+    font-size: 13px;
+  }
+
+  .footer-contact {
+    padding-block: 25px;
+  }
+
+  .footer-contact-intro h2 {
+    font-size: 27px;
+  }
+
+  .footer-contact-details {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-bottom {
+    padding-block: 22px;
+  }
+
+  .footer-legal {
+    gap: 20px;
+  }
+}
+/* =========================================
+   LEGAL PAGES
+========================================= */
+
+.legal-page-content {
+  max-width: 850px;
+  margin-top: 45px;
+}
+
+.legal-page-content h2 {
+  margin-top: 38px;
+  margin-bottom: 15px;
+
+  font-size: 32px;
+  font-weight: 500;
+
+  color: var(--gold-light);
+}
+
+.legal-page-content p {
+  margin-bottom: 20px;
+
+  font-size: 15px;
+  line-height: 1.9;
+
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .legal-page-content {
+    margin-top: 30px;
+  }
+
+  .legal-page-content h2 {
+    font-size: 27px;
+  }
+
+  .legal-page-content p {
+    font-size: 14px;
+  }
+}
+/* Refined Footer Layout */
+
+.site-footer {
+  padding-top: 60px;
+}
+
+.footer-main {
+  padding-bottom: 40px;
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--border-gold);
+  min-height: 70px;
+  padding-block: 20px;
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    padding-top: 40px;
+  }
+
+  .footer-main {
+    padding-bottom: 30px;
+  }
+}
+/* =========================================
+   SCHOOL HOUSES
+========================================= */
+
+.school-houses {
+  background: var(--burgundy);
+  border-top: 1px solid var(--border-gold);
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.school-houses-heading {
+  margin-bottom: 50px;
+}
+
+.school-houses .section-heading-description {
+  color: #d0c4bc;
+}
+
+.school-houses-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.house-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  height: 100%;
+  min-height: 410px;
+
+  padding: 38px 24px;
+
+  background: var(--house-background);
+  border: 1px solid var(--house-color);
+
+  text-align: center;
+}
+
+.house-card-crest {
+  width: 125px;
+  height: 150px;
+
+  margin-bottom: 24px;
+}
+
+.house-card h3 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.1;
+
+  color: var(--foreground);
+}
+
+.house-card-motto {
+  margin-top: 10px;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  color: var(--house-color);
+}
+
+.house-card-divider {
+  width: 35px;
+  height: 1px;
+
+  margin-block: 23px;
+
+  background: var(--house-color);
+  opacity: 0.65;
+}
+
+.house-card-description {
+  font-size: 13px;
+  line-height: 1.85;
+
+  color: #ded8ce;
+}
+
+.school-houses-footer {
+  display: flex;
+  justify-content: center;
+
+  margin-top: 40px;
+}
+
+/* =========================================
+   FACULTY SHOWCASE
+========================================= */
+
+.faculty-showcase {
+  background: var(--background);
+}
+
+.faculty-showcase-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 35px;
+
+  margin-bottom: 45px;
+}
+
+.faculty-showcase-heading > a {
+  flex-shrink: 0;
+}
+
+.faculty-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.faculty-card {
+  height: 100%;
+}
+
+.faculty-card-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+
+  background: var(--background-secondary);
+}
+
+.faculty-portrait {
+  object-position: center 35%;
+}
+
+.faculty-card-content {
+  padding-block: 22px;
+
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.faculty-card-content h3 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.65rem, 2.1vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.15;
+
+  color: var(--foreground);
+}
+
+.faculty-designation {
+  margin-top: 10px;
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  color: var(--gold-light);
+}
+
+.faculty-department {
+  margin-top: 6px;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  color: var(--text-secondary);
+}
+
+/* =========================================
+   STUDENT LIFE
+========================================= */
+
+.student-life-section {
+  background: var(--background-secondary);
+
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.student-life-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 35px;
+
+  margin-bottom: 45px;
+}
+
+.student-life-heading > a {
+  flex-shrink: 0;
+}
+
+.student-life-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-rows: 280px 280px 310px;
+  gap: 18px;
+}
+
+.student-life-item {
+  min-width: 0;
+  min-height: 0;
+}
+
+.student-life-item-1 {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.student-life-item-2 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.student-life-item-3 {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.student-life-item-4 {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.activity-card {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: flex-end;
+
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+
+  overflow: hidden;
+
+  background: var(--background);
+}
+
+.activity-card-image {
+  object-fit: cover;
+  z-index: -3;
+}
+
+.activity-card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background: linear-gradient(
+    0deg,
+    rgba(12, 15, 12, 0.94) 0%,
+    rgba(12, 15, 12, 0.66) 30%,
+    rgba(12, 15, 12, 0.12) 75%,
+    transparent 100%
+  );
+}
+
+.activity-card-content {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+
+  width: 100%;
+  padding: 28px;
+}
+
+.activity-card-content h3 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.9rem, 3vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.1;
+
+  color: var(--foreground);
+}
+
+.activity-card-content p {
+  max-width: 540px;
+  margin-top: 12px;
+
+  font-size: 13px;
+  line-height: 1.75;
+
+  color: #ddd8ce;
+}
+
+.activity-card-content > svg {
+  flex-shrink: 0;
+  margin-bottom: 4px;
+
+  color: var(--gold-light);
+
+  transition: color 180ms ease;
+}
+
+.activity-card:hover .activity-card-content > svg {
+  color: var(--foreground);
+}
+
+/* =========================================
+   PRINCIPAL'S MESSAGE
+========================================= */
+
+.principals-message {
+  background: var(--background);
+  overflow: hidden;
+}
+
+.principals-message-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr;
+  align-items: center;
+  gap: clamp(50px, 7vw, 110px);
+}
+
+.principals-message-content {
+  max-width: 760px;
+}
+
+.principals-message-content .gold-divider {
+  margin-bottom: 25px;
+}
+
+.principals-message-heading {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(3rem, 4.5vw, 5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.principals-message-heading span {
+  display: block;
+  margin-top: 6px;
+
+  color: var(--gold-light);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.principals-quote {
+  margin-block: 30px;
+  padding-left: 24px;
+
+  border-left: 2px solid var(--gold);
+
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.8rem, 2.6vw, 2.8rem);
+  font-style: italic;
+  line-height: 1.35;
+
+  color: var(--foreground);
+}
+
+.principals-message-text {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  font-size: 15px;
+  line-height: 1.9;
+
+  color: var(--text-secondary);
+}
+
+.principal-signature {
+  margin-top: 30px;
+}
+
+.principal-signature h3 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+
+  color: var(--gold-light);
+}
+
+.principal-signature p {
+  margin-top: 5px;
+
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.principals-message-content .editorial-link {
+  margin-top: 28px;
+}
+
+.principal-image-wrapper {
+  position: relative;
+  isolation: isolate;
+
+  margin: 0 18px 18px 0;
+}
+
+.principal-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  min-height: 500px;
+}
+
+.principal-image img {
+  object-position: center 35%;
+}
+
+.principal-image-border {
+  position: absolute;
+  z-index: -1;
+
+  inset: 18px -18px -18px 18px;
+
+  border: 1px solid var(--gold-dark);
+}
+
+/* =========================================
+   CAMPUS EXPERIENCE BANNER
+========================================= */
+
+.campus-experience-banner {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+
+  min-height: 620px;
+
+  overflow: hidden;
+  background: var(--background-secondary);
+}
+
+.campus-experience-image {
+  object-fit: cover;
+  object-position: center;
+  z-index: -3;
+}
+
+.campus-experience-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background: linear-gradient(
+    90deg,
+    rgba(12, 15, 12, 0.94) 0%,
+    rgba(12, 15, 12, 0.77) 30%,
+    rgba(12, 15, 12, 0.34) 70%,
+    rgba(12, 15, 12, 0.12) 100%
+  );
+}
+
+.campus-experience-container {
+  padding-block: 80px;
+}
+
+.campus-experience-content {
+  max-width: 650px;
+}
+
+.campus-experience-content .gold-divider {
+  margin-bottom: 28px;
+}
+
+.campus-experience-content h2 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(4rem, 6vw, 6.5rem);
+  font-weight: 500;
+  line-height: 0.98;
+
+  color: var(--foreground);
+}
+
+.campus-experience-content h2 span {
+  display: block;
+  margin-top: 10px;
+
+  color: var(--gold-light);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.campus-experience-content p {
+  max-width: 510px;
+  margin-top: 25px;
+
+  font-size: 15px;
+  line-height: 1.9;
+
+  color: #e0dbd0;
+}
+
+.campus-experience-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  margin-top: 30px;
+}
+
+.campus-experience-actions a {
+  min-height: 52px;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+  .school-houses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .house-card {
+    min-height: 380px;
+  }
+
+  .faculty-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+  }
+
+  .principals-message-grid {
+    gap: 50px;
+  }
+
+  .principal-image {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 900px) {
+  .faculty-showcase-heading,
+  .student-life-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+  }
+
+  .student-life-grid {
+    grid-template-rows: 250px 250px 280px;
+  }
+
+  .activity-card {
+    min-height: 250px;
+  }
+
+  .activity-card-content {
+    padding: 22px;
+  }
+
+  .principals-message-grid {
+    grid-template-columns: 1fr;
+    gap: 45px;
+  }
+
+  .principal-image-wrapper {
+    max-width: 650px;
+  }
+
+  .principal-image {
+    min-height: 0;
+    aspect-ratio: 4 / 4.5;
+  }
+
+  .campus-experience-banner {
+    min-height: 540px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 640px) {
+  .school-houses-heading,
+  .faculty-showcase-heading,
+  .student-life-heading {
+    margin-bottom: 30px;
+  }
+
+  .school-houses-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .house-card {
+    min-height: 0;
+    padding: 30px 24px;
+  }
+
+  .house-card-crest {
+    width: 100px;
+    height: 120px;
+    margin-bottom: 18px;
+  }
+
+  .house-card h3 {
+    font-size: 34px;
+  }
+
+  .house-card-description {
+    max-width: 310px;
+  }
+
+  .school-houses-footer {
+    margin-top: 28px;
+  }
+
+  .faculty-showcase-grid {
+    gap: 25px 15px;
+  }
+
+  .faculty-card-content {
+    padding-block: 16px;
+  }
+
+  .faculty-card-content h3 {
+    font-size: 24px;
+  }
+
+  .faculty-designation {
+    font-size: 12px;
+  }
+
+  .faculty-department {
+    font-size: 11px;
+  }
+
+  .student-life-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    gap: 15px;
+  }
+
+  .student-life-item {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .activity-card {
+    min-height: 320px;
+  }
+
+  .activity-card-content {
+    padding: 22px;
+  }
+
+  .activity-card-content h3 {
+    font-size: 30px;
+  }
+
+  .activity-card-content p {
+    font-size: 12px;
+  }
+
+  .principals-message-heading {
+    font-size: clamp(2.8rem, 10vw, 4rem);
+  }
+
+  .principals-quote {
+    padding-left: 18px;
+    margin-block: 24px;
+
+    font-size: 26px;
+  }
+
+  .principals-message-text {
+    font-size: 14px;
+  }
+
+  .principal-image-wrapper {
+    margin: 0 10px 10px 0;
+  }
+
+  .principal-image-border {
+    inset: 10px -10px -10px 10px;
+  }
+
+  .campus-experience-banner {
+    min-height: 540px;
+  }
+
+  .campus-experience-container {
+    padding-block: 55px;
+  }
+
+  .campus-experience-content h2 {
+    font-size: clamp(3.5rem, 13vw, 5rem);
+  }
+
+  .campus-experience-content p {
+    font-size: 14px;
+  }
+
+  .campus-experience-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(12, 15, 12, 0.88),
+      rgba(12, 15, 12, 0.55)
+    );
+  }
+
+  .campus-experience-actions {
+    gap: 12px;
+  }
+
+  .campus-experience-actions a {
+    min-height: 48px;
+  }
+}
+
+
+========================================
+FILE: src/app/academics/[slug]/page.tsx
+========================================
+export default function Page() {
+  return (
+    <main>
+      <h1>Coming Soon</h1>
+    </main>
+  );
+}
+
+========================================
+FILE: src/app/campus/[slug]/page.tsx
+========================================
+export default function Page() {
+  return (
+    <main>
+      <h1>Coming Soon</h1>
+    </main>
+  );
+}
+
+========================================
+FILE: src/app/innovation/[slug]/page.tsx
+========================================
+export default function Page() {
+  return (
+    <main>
+      <h1>Coming Soon</h1>
+    </main>
+  );
+}
+
+========================================
+FILE: src/app/student-life/[slug]/page.tsx
+========================================
+export default function Page() {
+  return (
+    <main>
+      <h1>Coming Soon</h1>
+    </main>
+  );
+}
+
+========================================
+FILE: src/data/navigation.ts
+========================================
+import type { NavigationItem } from "@/types/navigation";
+
+export const navigation: NavigationItem[] = [
+  {
+    label: "Home",
+    href: "/",
+  },
+
+  {
+    label: "About Us",
+    href: "/about",
+  },
+
+  {
+    label: "Academics",
+    href: "/academics",
+
+    children: [
+      {
+        label: "Early Years",
+        href: "/academics/early-years",
+      },
+      {
+        label: "Primary School",
+        href: "/academics/primary-school",
+      },
+      {
+        label: "Middle School",
+        href: "/academics/middle-school",
+      },
+      {
+        label: "Senior Secondary",
+        href: "/academics/senior-secondary",
+      },
+    ],
+  },
+
+  {
+    label: "Campus",
+    href: "/campus",
+
+    children: [
+      {
+        label: "Explore Campus",
+        href: "/campus",
+      },
+      {
+        label: "Grand Library",
+        href: "/campus/library",
+      },
+      {
+        label: "Auditorium",
+        href: "/campus/auditorium",
+      },
+      {
+        label: "Sports Facilities",
+        href: "/campus/sports",
+      },
+      {
+        label: "Gallery",
+        href: "/gallery",
+      },
+    ],
+  },
+
+  {
+    label: "Innovation",
+    href: "/innovation",
+
+    children: [
+      {
+        label: "Robotics & AI",
+        href: "/innovation/robotics-ai",
+      },
+      {
+        label: "Science Laboratories",
+        href: "/innovation/science",
+      },
+      {
+        label: "Computer Lab",
+        href: "/innovation/computer-lab",
+      },
+      {
+        label: "Smart Classrooms",
+        href: "/innovation/smart-classrooms",
+      },
+      {
+        label: "Creative Arts",
+        href: "/innovation/creative-arts",
+      },
+    ],
+  },
+
+  {
+    label: "Faculty",
+    href: "/faculty",
+  },
+
+  {
+    label: "Student Life",
+    href: "/student-life",
+
+    children: [
+      {
+        label: "Student Life",
+        href: "/student-life",
+      },
+      {
+        label: "Our Houses",
+        href: "/houses",
+      },
+      {
+        label: "Sports",
+        href: "/student-life/sports",
+      },
+      {
+        label: "Performing Arts",
+        href: "/student-life/performing-arts",
+      },
+      {
+        label: "Student Clubs",
+        href: "/student-life/clubs",
+      },
+    ],
+  },
+
+  {
+    label: "Contact",
+    href: "/contact",
+  },
+];
+
+export const admissionLink = {
+  label: "Apply Now",
+  href: "/admissions",
+};
+
+========================================
+FILE: src/data/footer.ts
+========================================
+export const footerNavigation = [
+    {
+      title: "Discover",
+  
+      links: [
+        {
+          label: "About Ravenwood",
+          href: "/about",
+        },
+        {
+          label: "Our Campus",
+          href: "/campus",
+        },
+        {
+          label: "Our Faculty",
+          href: "/faculty",
+        },
+        {
+          label: "School Houses",
+          href: "/houses",
+        },
+        {
+          label: "Gallery",
+          href: "/gallery",
+        },
+      ],
+    },
+  
+    {
+      title: "Education",
+  
+      links: [
+        {
+          label: "Academic Programmes",
+          href: "/academics",
+        },
+        {
+          label: "Innovation & Labs",
+          href: "/innovation",
+        },
+        {
+          label: "Smart Classrooms",
+          href: "/innovation/smart-classrooms",
+        },
+        {
+          label: "Student Life",
+          href: "/student-life",
+        },
+        {
+          label: "Sports & Activities",
+          href: "/campus/sports",
+        },
+      ],
+    },
+  
+    {
+      title: "Admissions",
+  
+      links: [
+        {
+          label: "Admission Process",
+          href: "/admissions",
+        },
+        {
+          label: "Apply Now",
+          href: "/admissions#application",
+        },
+        {
+          label: "Schedule a Visit",
+          href: "/admissions#campus-visit",
+        },
+        {
+          label: "Contact Us",
+          href: "/contact",
+        },
+      ],
+    },
+  ];
+  
+  export const legalNavigation = [
+    {
+      label: "Privacy Policy",
+      href: "/privacy",
+    },
+    {
+      label: "Terms of Use",
+      href: "/terms",
+    },
+  ];
+
+========================================
+FILE: src/data/academics.ts
+========================================
+import { images } from "@/data/images";
+
+import type {
+  AcademicProgramme,
+} from "@/types/academic";
+
+export const academicProgrammes:
+  AcademicProgramme[] = [
+  {
+    id: "early-years",
+
+    slug: "early-years",
+
+    title: "Early Years",
+
+    level: "Pre-Primary",
+
+    description:
+      "A nurturing beginning that encourages curiosity, imagination and discovery through meaningful play.",
+
+    image: images.academics.earlyYears,
+
+    imageAlt:
+      "Young learners exploring educational activities",
+
+    href: "/academics/early-years",
+
+    highlights: [
+      "Play-based learning",
+      "Language development",
+      "Creative expression",
+      "Social development",
+    ],
+  },
+
+  {
+    id: "primary-school",
+
+    slug: "primary-school",
+
+    title: "Primary School",
+
+    level: "Grades I – V",
+
+    description:
+      "Building strong academic foundations while encouraging creativity, confidence and independent thinking.",
+
+    image: images.academics.primary,
+
+    imageAlt:
+      "Primary school learning activities",
+
+    href: "/academics/primary-school",
+
+    highlights: [
+      "Foundational literacy",
+      "Mathematical understanding",
+      "Environmental awareness",
+      "Creative learning",
+    ],
+  },
+
+  {
+    id: "middle-school",
+
+    slug: "middle-school",
+
+    title: "Middle School",
+
+    level: "Grades VI – VIII",
+
+    description:
+      "Encouraging deeper understanding, critical thinking and intellectual exploration across disciplines.",
+
+    image: images.academics.middle,
+
+    imageAlt:
+      "Middle school classroom learning",
+
+    href: "/academics/middle-school",
+
+    highlights: [
+      "Scientific exploration",
+      "Project-based learning",
+      "Critical thinking",
+      "Technology integration",
+    ],
+  },
+
+  {
+    id: "senior-secondary",
+
+    slug: "senior-secondary",
+
+    title: "Secondary & Senior Secondary",
+
+    level: "Grades IX – XII",
+
+    description:
+      "Preparing students for higher education and future opportunities through focused academic development.",
+
+    image: images.academics.senior,
+
+    imageAlt:
+      "Senior students collaborating on academic work",
+
+    href: "/academics/senior-secondary",
+
+    highlights: [
+      "Advanced subject learning",
+      "Career exploration",
+      "Research and projects",
+      "Higher education preparation",
+    ],
+  },
+];
+
+export function getAcademicProgramme(
+  slug: string
+) {
+  return academicProgrammes.find(
+    (programme) => programme.slug === slug
+  );
+}
+
+========================================
+FILE: src/data/facilities.ts
+========================================
+import { images } from "@/data/images";
+
+import type { Facility } from "@/types/facility";
+
+export const facilities: Facility[] = [
+  {
+    id: "library",
+
+    slug: "library",
+
+    title: "The Grand Library",
+
+    description:
+      "A thoughtfully designed space for reading, research, reflection and intellectual discovery.",
+
+    image: images.campus.library,
+
+    imageAlt:
+      "Academic library with bookshelves and reading areas",
+
+    href: "/campus/library",
+
+    featured: true,
+
+    highlights: [
+      "Dedicated reading spaces",
+      "Academic reference resources",
+      "Digital learning resources",
+      "Independent study areas",
+    ],
+  },
+
+  {
+    id: "laboratories",
+
+    slug: "laboratories",
+
+    title: "Advanced Laboratories",
+
+    description:
+      "Purpose-built learning environments that encourage experimentation, scientific inquiry and practical discovery.",
+
+    image: images.labs.science,
+
+    imageAlt:
+      "Modern science laboratory",
+
+    href: "/innovation/science",
+
+    featured: true,
+
+    highlights: [
+      "Physics experiments",
+      "Chemistry practicals",
+      "Biological sciences",
+      "Practical research activities",
+    ],
+  },
+
+  {
+    id: "smart-classrooms",
+
+    slug: "smart-classrooms",
+
+    title: "Smart Classrooms",
+
+    description:
+      "Technology-enabled classrooms designed to make everyday learning engaging, collaborative and interactive.",
+
+    image: images.labs.smartClassroom,
+
+    imageAlt:
+      "Contemporary classroom learning environment",
+
+    href: "/innovation/smart-classrooms",
+
+    featured: true,
+
+    highlights: [
+      "Interactive learning",
+      "Digital teaching resources",
+      "Collaborative learning spaces",
+      "Multimedia presentations",
+    ],
+  },
+
+  {
+    id: "auditorium",
+
+    slug: "auditorium",
+
+    title: "Performing Arts Auditorium",
+
+    description:
+      "A dedicated environment for theatre, music, presentations and creative expression.",
+
+    image: images.campus.auditorium,
+
+    imageAlt:
+      "Auditorium and performance space",
+
+    href: "/campus/auditorium",
+
+    featured: false,
+
+    highlights: [
+      "Theatre performances",
+      "Music programmes",
+      "School assemblies",
+      "Public speaking activities",
+    ],
+  },
+
+  {
+    id: "sports",
+
+    slug: "sports",
+
+    title: "Sports & Recreation",
+
+    description:
+      "Spaces that encourage physical wellbeing, teamwork, discipline and a healthy competitive spirit.",
+
+    image: images.campus.sports,
+
+    imageAlt:
+      "Outdoor sports facilities",
+
+    href: "/campus/sports",
+
+    featured: false,
+
+    highlights: [
+      "Outdoor sports",
+      "Team activities",
+      "Physical education",
+      "Fitness and wellbeing",
+    ],
+  },
+
+  {
+    id: "gardens",
+
+    slug: "gardens",
+
+    title: "Campus Gardens",
+
+    description:
+      "Peaceful outdoor spaces connecting students with nature and providing opportunities for reflection.",
+
+    image: images.campus.gardens,
+
+    imageAlt:
+      "Landscaped academic gardens",
+
+    href: "/campus/gardens",
+
+    featured: false,
+
+    highlights: [
+      "Landscaped grounds",
+      "Outdoor learning",
+      "Environmental education",
+      "Quiet recreational spaces",
+    ],
+  },
+];
+
+export const featuredFacilities =
+  facilities.filter(
+    (facility) => facility.featured
+  );
+
+export function getFacilityBySlug(
+  slug: string
+) {
+  return facilities.find(
+    (facility) => facility.slug === slug
+  );
+}
+
+========================================
+FILE: src/data/labs.ts
+========================================
+import { images } from "@/data/images";
+
+import type {
+  Laboratory,
+} from "@/types/laboratory";
+
+export const laboratories: Laboratory[] = [
+  {
+    id: "robotics-ai",
+
+    slug: "robotics-ai",
+
+    title: "Robotics & Artificial Intelligence",
+
+    description:
+      "An environment where students explore robotics, programming, automation and emerging technologies through hands-on projects.",
+
+    image: images.labs.robotics,
+
+    imageAlt:
+      "Robotics and technology equipment",
+
+    href: "/innovation/robotics-ai",
+
+    highlights: [
+      "Robotics projects",
+      "Programming fundamentals",
+      "Artificial intelligence concepts",
+      "Automation and problem solving",
+    ],
+  },
+
+  {
+    id: "science",
+
+    slug: "science",
+
+    title: "Science Laboratories",
+
+    description:
+      "Dedicated spaces for experimentation and practical exploration across physics, chemistry and biological sciences.",
+
+    image: images.labs.science,
+
+    imageAlt:
+      "Scientific laboratory equipment",
+
+    href: "/innovation/science",
+
+    highlights: [
+      "Physics experiments",
+      "Chemistry practicals",
+      "Biology investigations",
+      "Scientific research skills",
+    ],
+  },
+
+  {
+    id: "computer-lab",
+
+    slug: "computer-lab",
+
+    title: "Computer & Technology Lab",
+
+    description:
+      "A modern digital learning environment that encourages computational thinking, programming and responsible technology use.",
+
+    image: images.labs.computer,
+
+    imageAlt:
+      "Computer and digital technology workspace",
+
+    href: "/innovation/computer-lab",
+
+    highlights: [
+      "Computer science",
+      "Coding and development",
+      "Digital literacy",
+      "Computational thinking",
+    ],
+  },
+
+  {
+    id: "smart-classrooms",
+
+    slug: "smart-classrooms",
+
+    title: "Smart Learning Studios",
+
+    description:
+      "Interactive learning spaces combining traditional teaching with modern digital resources and collaborative experiences.",
+
+    image: images.labs.smartClassroom,
+
+    imageAlt:
+      "Modern interactive classroom",
+
+    href: "/innovation/smart-classrooms",
+
+    highlights: [
+      "Interactive displays",
+      "Multimedia learning",
+      "Collaborative activities",
+      "Digital educational resources",
+    ],
+  },
+
+  {
+    id: "creative-arts",
+
+    slug: "creative-arts",
+
+    title: "Creative Arts Studio",
+
+    description:
+      "An inspiring environment for artistic experimentation, visual expression, design and imaginative thinking.",
+
+    image: images.labs.creativeArts,
+
+    imageAlt:
+      "Creative art studio materials",
+
+    href: "/innovation/creative-arts",
+
+    highlights: [
+      "Painting and illustration",
+      "Visual communication",
+      "Design thinking",
+      "Creative projects",
+    ],
+  },
+];
+
+export function getLaboratoryBySlug(
+  slug: string
+) {
+  return laboratories.find(
+    (laboratory) => laboratory.slug === slug
+  );
+}
+
+========================================
+FILE: src/data/studentLife.ts
+========================================
+import { images } from "@/data/images";
+
+import type { StudentActivity } from "@/types/activity";
+
+export const studentActivities: StudentActivity[] = [
+  {
+    id: "sports",
+    slug: "sports",
+    title: "Sports & Athletics",
+    description:
+      "Building confidence, teamwork and resilience through physical education and sporting experiences.",
+    image: images.studentLife.sports,
+    imageAlt: "Students participating in sports",
+    href: "/student-life/sports",
+    featured: true,
+    highlights: [
+      "Team sports",
+      "Athletics",
+      "Physical education",
+      "Fitness and wellbeing",
+    ],
+  },
+  {
+    id: "performing-arts",
+    slug: "performing-arts",
+    title: "Music & Performing Arts",
+    description:
+      "Developing confidence and artistic expression through music, theatre and performance.",
+    image: images.studentLife.music,
+    imageAlt: "Musical instruments and performance activities",
+    href: "/student-life/performing-arts",
+    featured: true,
+    highlights: [
+      "Instrumental music",
+      "Vocal music",
+      "Theatre",
+      "School performances",
+    ],
+  },
+  {
+    id: "creative-arts",
+    slug: "creative-arts",
+    title: "Creative Expression",
+    description:
+      "Providing opportunities for students to discover their artistic abilities and express original ideas.",
+    image: images.studentLife.arts,
+    imageAlt: "Creative art materials and activities",
+    href: "/student-life/creative-arts",
+    featured: true,
+    highlights: [
+      "Painting",
+      "Illustration",
+      "Craft",
+      "Design projects",
+    ],
+  },
+  {
+    id: "clubs",
+    slug: "clubs",
+    title: "Clubs & Societies",
+    description:
+      "Connecting students through shared interests, collaborative projects and meaningful experiences.",
+    image: images.studentLife.clubs,
+    imageAlt: "Students collaborating in group activities",
+    href: "/student-life/clubs",
+    featured: true,
+    highlights: [
+      "Science club",
+      "Literary club",
+      "Technology club",
+      "Environmental initiatives",
+    ],
+  },
+  {
+    id: "leadership",
+    slug: "leadership",
+    title: "Student Leadership",
+    description:
+      "Encouraging responsibility, initiative and active participation within the school community.",
+    image: images.studentLife.leadership,
+    imageAlt: "Students working together",
+    href: "/student-life/leadership",
+    featured: false,
+    highlights: [
+      "Student council",
+      "House leadership",
+      "Community service",
+      "Peer collaboration",
+    ],
+  },
+  {
+    id: "events",
+    slug: "events",
+    title: "School Events",
+    description:
+      "Creating memorable opportunities to celebrate learning, achievement and community.",
+    image: images.studentLife.events,
+    imageAlt: "School event and gathering",
+    href: "/student-life/events",
+    featured: false,
+    highlights: [
+      "Cultural programmes",
+      "Academic exhibitions",
+      "Inter-house events",
+      "School celebrations",
+    ],
+  },
+];
+
+export const featuredActivities =
+  studentActivities.filter(
+    (activity) => activity.featured
+  );
+
+export function getActivityBySlug(slug: string) {
+  return studentActivities.find(
+    (activity) => activity.slug === slug
+  );
+}
+
+
+========================================
+FILE: src/data/images.ts
+========================================
+const BASE = "https://images.unsplash.com";
+
+function photo(
+  id: string,
+  width = 1200,
+  quality = 85
+) {
+  return `${BASE}/${id}?auto=format&fit=crop&w=${width}&q=${quality}`;
+}
+
+export const images = {
+  // Homepage
+
+  hero: {
+    desktop: photo(
+      "photo-1541339907198-e08756dedf3f",
+      2400,
+      90
+    ),
+
+    mobile: photo(
+      "photo-1541339907198-e08756dedf3f",
+      1000
+    ),
+  },
+
+  brand: {
+    story: photo(
+      "photo-1523050854058-8df90110c9f1",
+      1600
+    ),
+
+    heritage: photo(
+      "photo-1498243691581-b145c3f54a5a",
+      1400
+    ),
+  },
+
+  // About
+
+  about: {
+    hero: photo(
+      "photo-1541339907198-e08756dedf3f",
+      2400
+    ),
+
+    history: photo(
+      "photo-1498243691581-b145c3f54a5a"
+    ),
+
+    vision: photo(
+      "photo-1509062522246-3755977927d7"
+    ),
+
+    mission: photo(
+      "photo-1524178232363-1fb2b075b655"
+    ),
+  },
+
+  // Campus
+
+  campus: {
+    hero: photo(
+      "photo-1541339907198-e08756dedf3f",
+      2400
+    ),
+
+    building: photo(
+      "photo-1562774053-701939374585",
+      1800
+    ),
+
+    library: photo(
+      "photo-1507842217343-583bb7270b66",
+      1600
+    ),
+
+    classrooms: photo(
+      "photo-1509062522246-3755977927d7"
+    ),
+
+    auditorium: photo(
+      "photo-1511578314322-379afb476865"
+    ),
+
+    sports: photo(
+      "photo-1574629810360-7efbbe195018"
+    ),
+
+    gardens: photo(
+      "photo-1585320806297-9794b3e4eeae"
+    ),
+
+    learningSpaces: photo(
+      "photo-1524758631624-e2822e304c36"
+    ),
+  },
+
+  // Laboratories
+
+  labs: {
+    hero: photo(
+      "photo-1532094349884-543bc11b234d",
+      2400
+    ),
+
+    robotics: photo(
+      "photo-1485827404703-89b55fcc595e"
+    ),
+
+    science: photo(
+      "photo-1532094349884-543bc11b234d"
+    ),
+
+    chemistry: photo(
+      "photo-1532187863486-abf9dbad1b69"
+    ),
+
+    computer: photo(
+      "photo-1516321318423-f06f85e504b3"
+    ),
+
+    smartClassroom: photo(
+      "photo-1509062522246-3755977927d7"
+    ),
+
+    innovation: photo(
+      "photo-1581092921461-eab62e97a780"
+    ),
+
+    creativeArts: photo(
+      "photo-1460661419201-fd4cecdf8a8b"
+    ),
+  },
+
+  // Academic Programmes
+
+  academics: {
+    hero: photo(
+      "photo-1523050854058-8df90110c9f1",
+      2400
+    ),
+
+    earlyYears: photo(
+      "photo-1503454537195-1dcabb73ffb9"
+    ),
+
+    primary: photo(
+      "photo-1503676260728-1c00da094a0b"
+    ),
+
+    middle: photo(
+      "photo-1509062522246-3755977927d7"
+    ),
+
+    senior: photo(
+      "photo-1523240795612-9a054b0db644"
+    ),
+
+    curriculum: photo(
+      "photo-1434030216411-0b793f4b4173"
+    ),
+  },
+
+  // Faculty
+
+  faculty: {
+    hero: photo(
+      "photo-1524178232363-1fb2b075b655",
+      2400
+    ),
+
+    principal: photo(
+      "photo-1580489944761-15a19d654956",
+      800
+    ),
+
+    vicePrincipal: photo(
+      "photo-1560250097-0b93528c311a",
+      800
+    ),
+
+    science: photo(
+      "photo-1500648767791-00dcc994a43e",
+      800
+    ),
+
+    mathematics: photo(
+      "photo-1580894732444-8ecded7900cd",
+      800
+    ),
+
+    technology: photo(
+      "photo-1506794778202-cbf606db4bc1",
+      800
+    ),
+  },
+
+  // Student Life
+
+  studentLife: {
+    hero: photo(
+      "photo-1529156069898-49953e39b3ac",
+      2400
+    ),
+
+    sports: photo(
+      "photo-1546519638-68e109498ffc"
+    ),
+
+    football: photo(
+      "photo-1574629810360-7efbbe195018"
+    ),
+
+    music: photo(
+      "photo-1511379938547-c1f69419868d"
+    ),
+
+    arts: photo(
+      "photo-1460661419201-fd4cecdf8a8b"
+    ),
+
+    clubs: photo(
+      "photo-1529156069898-49953e39b3ac"
+    ),
+
+    leadership: photo(
+      "photo-1523240795612-9a054b0db644"
+    ),
+
+    events: photo(
+      "photo-1511578314322-379afb476865"
+    ),
+  },
+
+  // Houses
+
+  houses: {
+    hero: photo(
+      "photo-1523050854058-8df90110c9f1",
+      2400
+    ),
+
+    competitions: photo(
+      "photo-1546519638-68e109498ffc"
+    ),
+
+    community: photo(
+      "photo-1529156069898-49953e39b3ac"
+    ),
+  },
+
+  // Admissions
+
+  admissions: {
+    hero: photo(
+      "photo-1562774053-701939374585",
+      2400
+    ),
+
+    enquiry: photo(
+      "photo-1523050854058-8df90110c9f1"
+    ),
+
+    campusVisit: photo(
+      "photo-1541339907198-e08756dedf3f"
+    ),
+  },
+
+  // Contact
+
+  contact: {
+    hero: photo(
+      "photo-1562774053-701939374585",
+      2400
+    ),
+
+    reception: photo(
+      "photo-1497366811353-6870744d04b2"
+    ),
+  },
+
+  // Gallery
+
+  gallery: {
+    campus: photo(
+      "photo-1541339907198-e08756dedf3f"
+    ),
+
+    library: photo(
+      "photo-1507842217343-583bb7270b66"
+    ),
+
+    laboratory: photo(
+      "photo-1532094349884-543bc11b234d"
+    ),
+
+    classroom: photo(
+      "photo-1509062522246-3755977927d7"
+    ),
+
+    sports: photo(
+      "photo-1546519638-68e109498ffc"
+    ),
+
+    arts: photo(
+      "photo-1460661419201-fd4cecdf8a8b"
+    ),
+
+    studentLife: photo(
+      "photo-1529156069898-49953e39b3ac"
+    ),
+  },
+
+  cta: {
+    background: photo(
+      "photo-1541339907198-e08756dedf3f",
+      2400
+    ),
+  },
+};
+
+========================================
+FILE: src/types/academic.ts
+========================================
+export interface AcademicProgramme {
+    id: string;
+  
+    slug: string;
+  
+    title: string;
+  
+    level: string;
+  
+    description: string;
+  
+    image: string;
+  
+    imageAlt: string;
+  
+    href: string;
+  
+    highlights: string[];
+  }
+
+========================================
+FILE: src/types/facility.ts
+========================================
+export interface Facility {
+    id: string;
+  
+    slug: string;
+  
+    title: string;
+  
+    description: string;
+  
+    image: string;
+  
+    imageAlt: string;
+  
+    href: string;
+  
+    featured: boolean;
+  
+    highlights: string[];
+  }
+
+========================================
+FILE: src/types/laboratory.ts
+========================================
+export interface Laboratory {
+    id: string;
+  
+    slug: string;
+  
+    title: string;
+  
+    description: string;
+  
+    image: string;
+  
+    imageAlt: string;
+  
+    href: string;
+  
+    highlights: string[];
+  }
+
+========================================
+FILE: src/types/activity.ts
+========================================
+export interface StudentActivity {
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+    image: string;
+    imageAlt: string;
+    href: string;
+    featured: boolean;
+    highlights: string[];
+  }
+
+========================================
+FILE: src/components/ui/PageHero.tsx
+========================================
+
+========================================
+FILE: src/components/ui/Breadcrumb.tsx
+========================================
+
+========================================
+FILE: src/components/ui/Container.tsx
+========================================
+import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+interface ContainerProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export default function Container({
+  children,
+  className,
+}: ContainerProps) {
+  return (
+    <div
+      className={cn(
+        "site-container",
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+========================================
+FILE: src/components/ui/SectionHeading.tsx
+========================================
+import { cn } from "@/lib/utils";
+
+interface SectionHeadingProps {
+  title: string;
+  accent?: string;
+  description?: string;
+  align?: "left" | "center";
+  className?: string;
+}
+
+export default function SectionHeading({
+  title,
+  accent,
+  description,
+  align = "left",
+  className,
+}: SectionHeadingProps) {
+  return (
+    <div
+      className={cn(
+        "section-heading-wrapper",
+        align === "center" &&
+          "section-heading-centered",
+        className
+      )}
+    >
+      <div className="section-heading-divider" />
+
+      <h2 className="section-heading">
+        {title}
+
+        {accent && (
+          <span className="heading-italic">
+            {" "}
+            {accent}
+          </span>
+        )}
+      </h2>
+
+      {description && (
+        <p className="section-heading-description">
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+========================================
+FILE: src/components/layout/Navbar.tsx
+========================================
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import {
+  Menu,
+  X,
+  ArrowUpRight,
+} from "lucide-react";
+
+import SchoolLogo from "@/components/branding/SchoolLogo";
+
+import {
+  navigation,
+  admissionLink,
+} from "@/data/navigation";
+
+import DropdownMenu from "./DropdownMenu";
+import MobileMenu from "./MobileMenu";
+
+export default function Navbar() {
+  const pathname = usePathname();
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
+
+  function isActive(href: string) {
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    return (
+      pathname === href ||
+      pathname.startsWith(`${href}/`)
+    );
+  }
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    }
+
+    function handleResize() {
+      if (window.innerWidth >= 1280) {
+        setMobileOpen(false);
+      }
+    }
+
+    window.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    window.addEventListener(
+      "resize",
+      handleResize
+    );
+
+    return () => {
+      document.body.style.overflow =
+        previousOverflow;
+
+      window.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+
+      window.removeEventListener(
+        "resize",
+        handleResize
+      );
+    };
+  }, [mobileOpen]);
+
+  return (
+    <header className="site-navbar">
+      <div className="navbar-container">
+        {/* School Branding */}
+
+        <SchoolLogo />
+
+        {/* Desktop Navigation */}
+
+        <nav
+          className="desktop-navigation"
+          aria-label="Main navigation"
+        >
+          {navigation.map((item) =>
+            item.children ? (
+              <DropdownMenu
+                key={item.href}
+                item={item}
+                active={isActive(item.href)}
+              />
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={
+                  isActive(item.href)
+                    ? "page"
+                    : undefined
+                }
+                className={`nav-link ${
+                  isActive(item.href)
+                    ? "nav-link-active"
+                    : ""
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
+          )}
+        </nav>
+
+        {/* Admissions Button */}
+
+        <Link
+          href={admissionLink.href}
+          className="navbar-admission-button"
+        >
+          Apply Now
+
+          <ArrowUpRight
+            size={15}
+            strokeWidth={1.8}
+          />
+        </Link>
+
+        {/* Mobile Toggle */}
+
+        <button
+          type="button"
+          className="mobile-menu-toggle"
+          aria-label={
+            mobileOpen
+              ? "Close navigation"
+              : "Open navigation"
+          }
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
+          onClick={() =>
+            setMobileOpen((previous) => !previous)
+          }
+        >
+          {mobileOpen ? (
+            <X size={28} strokeWidth={1.5} />
+          ) : (
+            <Menu size={28} strokeWidth={1.5} />
+          )}
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <MobileMenu
+          key={pathname}
+          onClose={() => setMobileOpen(false)}
+        />
+      )}
+    </header>
+  );
+}
+
+========================================
+FILE: src/components/layout/DropdownMenu.tsx
+========================================
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+
+import type { NavigationItem } from "@/types/navigation";
+
+interface DropdownMenuProps {
+  item: NavigationItem;
+  active?: boolean;
+}
+
+export default function DropdownMenu({
+  item,
+  active = false,
+}: DropdownMenuProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div
+      className="nav-dropdown"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(event) => {
+        if (
+          !event.currentTarget.contains(
+            event.relatedTarget
+          )
+        ) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setOpen(false);
+        }
+      }}
+    >
+      <div className="nav-dropdown-trigger">
+        <Link
+          href={item.href}
+          className={`nav-link ${
+            active ? "nav-link-active" : ""
+          }`}
+          onClick={() => setOpen(false)}
+        >
+          {item.label}
+        </Link>
+
+        <button
+          type="button"
+          aria-label={`Toggle ${item.label} submenu`}
+          aria-expanded={open}
+          className="nav-dropdown-toggle"
+          onClick={() => setOpen((previous) => !previous)}
+        >
+          <ChevronDown
+            size={13}
+            strokeWidth={1.7}
+            className={open ? "rotate-180" : ""}
+          />
+        </button>
+      </div>
+
+      {open && (
+        <div className="nav-dropdown-panel">
+          <div className="nav-dropdown-inner">
+            {item.children?.map((child) => (
+              <Link
+                key={child.href}
+                href={child.href}
+                className="nav-dropdown-link"
+                onClick={() => setOpen(false)}
+              >
+                {child.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+========================================
+FILE: src/components/layout/Footer.tsx
+========================================
+import Link from "next/link";
+
+
+
+import {
+  FaInstagram,
+  FaFacebookF,
+  FaLinkedinIn,
+  FaYoutube,
+} from "react-icons/fa";
+
+import Container from "@/components/ui/Container";
+import SchoolLogo from "@/components/branding/SchoolLogo";
+
+import { siteConfig } from "@/config/site.config";
+
+import {
+  footerNavigation,
+  legalNavigation,
+} from "@/data/footer";
+
+const socialLinks = [
+  {
+    label: "Instagram",
+    href: siteConfig.social.instagram,
+    icon: FaInstagram,
+  },
+  {
+    label: "Facebook",
+    href: siteConfig.social.facebook,
+    icon: FaFacebookF,
+  },
+  {
+    label: "LinkedIn",
+    href: siteConfig.social.linkedin,
+    icon: FaLinkedinIn,
+  },
+  {
+    label: "YouTube",
+    href: siteConfig.social.youtube,
+    icon: FaYoutube,
+  },
+].filter((social) => social.href);
+
+export default function Footer() {
+
+  return (
+    <footer className="site-footer">
+      <Container>
+        <div className="footer-main">
+          {/* School Branding */}
+
+          <div className="footer-brand">
+            <SchoolLogo />
+
+            <p className="footer-motto">
+              Knowledge. Character. Discovery.
+            </p>
+
+            <p className="footer-description">
+              An educational environment where
+              timeless values meet contemporary
+              learning, inspiring young minds
+              to discover their fullest potential.
+            </p>
+
+            {socialLinks.length > 0 && (
+              <div className="footer-socials">
+                {socialLinks.map((social) => {
+                  const Icon = social.icon;
+
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      className="footer-social-link"
+                    >
+                      <Icon size={18} />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Navigation Columns */}
+
+          {footerNavigation.map((group) => (
+            <div
+              key={group.title}
+              className="footer-navigation-group"
+            >
+              <h2 className="footer-heading">
+                {group.title}
+              </h2>
+
+              <ul className="footer-navigation-list">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Contact Information */}
+
+        
+
+        {/* Copyright and Legal Links */}
+
+        <div className="footer-bottom">
+          <p>
+            © 2026 Ravenwood International School.
+            All rights reserved.
+          </p>
+
+          <nav
+            className="footer-legal"
+            aria-label="Legal navigation"
+          >
+            {legalNavigation.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </Container>
+    </footer>
+  );
+}
+
+========================================
+FILE: src/components/providers/SmoothScroll.tsx
+========================================
+src/data/faculty.ts(64,27): error TS2339: Property 'humanities' does not exist on type '{ hero: string; principal: string; vicePrincipal: string; science: string; mathematics: string; technology: string; }'.
